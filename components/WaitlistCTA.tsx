@@ -19,7 +19,7 @@ export function WaitlistCTA() {
             it lands on the App Store.
           </p>
           <div className="mt-8 max-w-md">
-            <Waitlist variant="on-brand" />
+            <Waitlist variant="on-brand" showConnectorPicker />
           </div>
         </div>
       </Reveal>

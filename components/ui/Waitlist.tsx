@@ -3,22 +3,30 @@
 import { useId, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { clsx } from "@/lib/clsx";
+import { useConnectorRequests } from "@/components/ConnectorRequests";
+import { CONNECTORS, connectorsByStatus, requestCount } from "@/lib/connectors";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Front-end only waitlist capture. Validates an email and shows a confirmation
- * — no data leaves the browser. Point `onJoin` at a real endpoint later.
+ * — no data leaves the browser. Point `onJoin` at a real endpoint later; send
+ * `connectors.request` (from the shared connector wishlist) with the email.
  */
 export function Waitlist({
   variant = "light",
   className,
+  showConnectorPicker = false,
 }: {
   /** "light" sits on the canvas; "on-brand" sits on a pine band */
   variant?: "light" | "on-brand";
   className?: string;
+  /** Show the optional "which connectors would you use?" multi-select. */
+  showConnectorPicker?: boolean;
 }) {
   const id = useId();
+  const connectors = useConnectorRequests();
+  const requested = connectors ? requestCount(connectors.request) : 0;
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "error" | "done">("idle");
 
@@ -53,6 +61,9 @@ export function Waitlist({
         </span>
         <span className="text-sm font-semibold">
           You&rsquo;re on the list — we&rsquo;ll email you at launch.
+          {requested > 0
+            ? ` Connector request${requested === 1 ? "" : "s"} noted: ${connectors ? requestedNames(connectors.request) : ""}.`
+            : null}
         </span>
       </div>
     );
@@ -113,8 +124,64 @@ export function Waitlist({
       >
         {state === "error"
           ? "Enter a valid email address to join."
-          : "Coming soon to iOS. No spam — one launch email."}
+          : requested > 0 && !showConnectorPicker
+            ? `Coming soon to iOS. ${requested} connector request${requested === 1 ? "" : "s"} will go with your sign-up.`
+            : "Coming soon to iOS. No spam — one launch email."}
       </p>
+      {showConnectorPicker && connectors ? (
+        <fieldset className="mt-4">
+          <legend
+            className={clsx(
+              "pl-1 text-xs font-semibold",
+              onBrand ? "text-on-brand/85" : "text-muted",
+            )}
+          >
+            Optional: connectors you&rsquo;d use that aren&rsquo;t built yet
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {connectorsByStatus("not_built").map((c) => {
+              const on = connectors.selected.has(c.slug);
+              return (
+                <label
+                  key={c.slug}
+                  className={clsx(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-colors",
+                    onBrand
+                      ? on
+                        ? "bg-on-brand text-brand ring-on-brand"
+                        : "text-on-brand ring-on-brand/35 hover:ring-on-brand/70"
+                      : on
+                        ? "bg-brand text-on-brand ring-brand"
+                        : "bg-card text-ink ring-line",
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={on}
+                    onChange={() => connectors.toggle(c.slug)}
+                  />
+                  {on ? <Check className="size-3 stroke-[3]" aria-hidden /> : null}
+                  {c.name.replace(" (direct)", "")}
+                </label>
+              );
+            })}
+          </div>
+          {connectors.request.other ? (
+            <p className={clsx("mt-2 pl-1 text-xs", onBrand ? "text-on-brand/70" : "text-faint")}>
+              Also requested: {connectors.request.other}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
     </form>
   );
+}
+
+function requestedNames(req: { connectors: string[]; other: string | null }): string {
+  const names = req.connectors.map(
+    (slug) => CONNECTORS.find((c) => c.slug === slug)?.name.replace(" (direct)", "") ?? slug,
+  );
+  if (req.other) names.push(req.other);
+  return names.join(", ");
 }

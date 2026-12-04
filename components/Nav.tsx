@@ -9,6 +9,7 @@ const links = [
   { href: "#goals", label: "Goals" },
   { href: "#schedule", label: "Schedule" },
   { href: "#features", label: "Features" },
+  { href: "#connectors", label: "Connectors" },
 ];
 
 export function Nav() {
