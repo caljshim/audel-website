@@ -5,7 +5,8 @@
         "appIDs": ["43Z2N5D3UT.ai.audel.app"],
         "components": [
           { "/": "/plaid/*", "comment": "Plaid OAuth returns to the app" },
-          { "/": "/billing/*", "comment": "Back from Stripe Checkout or the customer portal" }
+          { "/": "/billing/*", "comment": "Back from Stripe Checkout or the customer portal" },
+          { "/": "/theme", "comment": "A theme someone shared; the theme rides in the fragment, which never reaches this server" }
         ]
       }
     ]

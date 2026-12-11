@@ -37,6 +37,11 @@ const nextConfig: NextConfig = {
         { source: "/billing/success", destination: "/billing-success.html" },
         { source: "/billing/cancelled", destination: "/billing-cancelled.html" },
         { source: "/billing/return", destination: "/billing-return.html" },
+        // A theme someone shared from the app (2026-10-27). With Audel
+        // installed the link opens the app (apple-app-site-association);
+        // this page is for everyone else. The theme is in the URL fragment,
+        // which the browser never sends here, and the page reads nothing.
+        { source: "/theme", destination: "/theme.html" },
       ],
       afterFiles: [],
       fallback: [],
