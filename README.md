@@ -8,9 +8,9 @@ navigation bar).
 - **Next.js 16** (App Router) · **TypeScript** · **Tailwind CSS v4**
 - **Light mode only.** The site, and any design exploration of it, ships one
   theme. Do not add a dark variant.
-- Static — no backend. The waitlist form is front-end only (validation +
-  success state; nothing leaves the browser). Point it at a real endpoint in
-  `components/ui/Waitlist.tsx`.
+- Static pages plus one API route: the waitlist form posts to `/api/waitlist`,
+  which stores the email in Vercel Blob. See `docs/waitlist.md` for setup, the
+  request contract and how to test a preview.
 - Light-only, responsive, respects `prefers-reduced-motion`.
 
 ## Develop

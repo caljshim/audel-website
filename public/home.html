@@ -646,45 +646,58 @@ h2 em { font-style: normal; color: var(--pine); }
 .sources-h + p { color: var(--prose); font-size: .96rem; margin-top: 6px; }
 
 /* ---------------------------------------------------------- connectors */
-/* The marketplace. Each app is a tile with a monogram in its own colour, the
-   app's name, and what it feeds a goal, filtered by the kind of number it
-   keeps. The tiles are the one grid of objects on the page, so they are the one
-   place with a border. */
+/* Two plain lists, both labelled: what works in the app today, and what does
+   not exist yet, with a way to ask for it. "Not built" has no date and the page
+   says so. The request box posts to /api/waitlist (docs/waitlist.md). */
 .connectors { border-top: 1px solid var(--rule-section); padding-block: clamp(56px, 8vw, 96px); }
 .connectors h2 {
   margin-top: 12px; font-family: var(--round); font-weight: 800;
   font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.02; letter-spacing: -.03em; max-width: 18ch;
 }
-.market { margin-top: 34px; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.filters button {
-  appearance: none; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
-  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--rule-faint);
-  background: var(--canvas); color: var(--prose); transition: background .15s, color .15s, border-color .15s;
+.cl { margin-top: 40px; display: grid; gap: 40px 56px; align-items: start; }
+@media (min-width: 900px) { .cl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cl h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -.015em; display: flex; align-items: baseline; gap: 8px; }
+.cl h3 small { font-size: .86rem; font-weight: 600; color: var(--meta); font-family: var(--round); font-variant-numeric: tabular-nums; }
+.cl-list { margin-top: 12px; border-top: 1px solid var(--rule-section); }
+.cl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; padding-block: 15px; border-bottom: 1px solid var(--rule-faint); }
+.cl-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 700; letter-spacing: -.01em; }
+.cl-badge { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.cl-badge.is-live { background: var(--pine-tint); color: var(--pine); }
+.cl-badge.is-off { background: var(--sunk); color: var(--meta); border: 1px solid var(--rule-faint); }
+.cl-feeds { grid-column: 1; font-size: .92rem; color: var(--prose); }
+.cl-limit { grid-column: 1; font-size: .8rem; color: var(--meta); }
+.cl-ask {
+  grid-column: 2; grid-row: 1 / span 3; align-self: center; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--rule-faint); background: var(--canvas);
+  font-size: .86rem; font-weight: 600; color: var(--prose); cursor: pointer; transition: background .15s, color .15s, border-color .15s;
 }
-.filters button:hover { border-color: var(--pine); color: var(--pine); }
-.filters button[aria-pressed="true"] { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
-.conns { margin-top: 22px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
-.conn {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: center;
-  padding: 16px; border: 1px solid var(--rule-faint); border-radius: 18px; background: var(--canvas);
+.cl-ask:hover { border-color: var(--pine); color: var(--pine); }
+.cl-ask input { width: 16px; height: 16px; margin: 0; accent-color: var(--pine); }
+.cl-ask:has(input:checked) { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.cl-ask:has(input:focus-visible) { outline: 2px solid var(--pine); outline-offset: 3px; }
+.cl-other { margin-top: 18px; display: grid; gap: 6px; }
+.cl-other label, .cl-email label { font-size: .92rem; font-weight: 600; }
+.cl-form input[type="text"], .cl-form input[type="email"] {
+  width: 100%; font: inherit; font-size: 1rem; padding: 11px 16px; border-radius: 999px;
+  border: 1px solid var(--rule-section); background: var(--canvas); color: var(--label);
 }
-.conn[hidden] { display: none; }
-.conn .logo {
-  grid-row: span 3; width: 48px; height: 48px; border-radius: 22.5%;
-  display: grid; place-items: center; font-family: var(--round); font-weight: 900; font-size: 1.4rem;
+.cl-form input::placeholder { color: var(--meta); }
+.cl-form input:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+.cl-limits { margin-top: 18px; padding: 12px 16px; border-radius: 14px; background: var(--sunk); font-size: .88rem; color: var(--prose); }
+.cl-email { margin-top: 18px; display: grid; gap: 6px; }
+.cl-send { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.cl-send button {
+  appearance: none; font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+  padding: 11px 22px; border-radius: 999px; border: 1px solid var(--pine); background: var(--pine); color: var(--on-pine);
+  transition: background .15s;
 }
-.c-name { font-weight: 700; letter-spacing: -.01em; }
-.c-feeds { font-size: .88rem; color: var(--prose); }
-.c-cat { font-size: .76rem; color: var(--meta); }
-.hub {
-  margin-top: 28px; display: inline-flex; align-items: center; gap: 14px;
-  padding: 12px 18px 12px 12px; border: 1px solid var(--rule-faint); border-radius: 18px;
-}
-.hub .hk { width: 44px; height: 44px; border-radius: 22.5%; background: var(--canvas); border: 1px solid var(--rule-faint); display: grid; place-items: center; }
-.hub .hk svg { width: 26px; height: 26px; }
-.hub b { display: block; font-weight: 700; }
-.hub small { font-size: .86rem; color: var(--prose); }
+.cl-send button:hover { background: var(--pine-deep); }
+.cl-send button:disabled { opacity: .6; cursor: progress; }
+.cl-count { font-size: .88rem; color: var(--meta); }
+.cl-keep { margin-top: 12px; font-size: .8rem; color: var(--meta); max-width: 38rem; }
+.cl-status { margin-top: 12px; font-size: .92rem; font-weight: 600; color: var(--pine); }
+.cl-status.is-error { color: var(--copper); }
+.cl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .more { margin-top: 20px; font-size: .92rem; color: var(--meta); }
 a.inline { color: var(--pine); font-weight: 600; white-space: nowrap; }
 
@@ -1114,94 +1127,95 @@ footer .wrap { display: grid; gap: 18px; font-size: .84rem; color: var(--meta); 
   <section class="connectors" id="connectors">
     <div class="wrap">
       <p class="wt">Connectors</p>
-      <h2>Bring the apps you already use</h2>
-      <p class="lede">Connect Apple Health once, and a goal can read from any app that writes to it. Pick the source when you set the goal up: runs from Strava, sleep from Oura, protein from MyFitnessPal.</p>
+      <h2>What links today, and what doesn&rsquo;t yet</h2>
+      <p class="lede">Every connector is labelled. Live ones work in the app now. Not built ones don&rsquo;t exist yet: tick the ones you&rsquo;d use and we&rsquo;ll know what to build first.</p>
 
-      <div class="hub">
-        <span class="logo hk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.6-7.6-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.6 2.5c0 5.6-7.6 10.2-7.6 10.2Z" fill="#FF2D55"/></svg></span>
-        <span><b>Apple Health</b><small>One connection, read-only. Audel never writes back.</small></span>
-      </div>
-
-      <div class="market">
-        <div class="filters" role="group" aria-label="Filter connectors">
-          <button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="fitness">Fitness</button><button type="button" data-filter="sleep">Sleep and recovery</button><button type="button" data-filter="food">Food</button><button type="button" data-filter="body">Body</button><button type="button" data-filter="mind">Mind</button>
+      <div class="cl">
+        <div>
+          <h3>Live now <small>6</small></h3>
+          <ul class="cl-list">
+            <li class="cl-row">
+              <span class="cl-name">Bank accounts (Plaid) <span class="cl-badge is-live">Live</span></span>
+              <span class="cl-feeds">Balances and transactions from your banks and cards.</span>
+              <span class="cl-limit">Read-only. Audel can&rsquo;t move money.</span>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">tastytrade <span class="cl-badge is-live">Live</span></span>
+              <span class="cl-feeds">Your brokerage positions and balances.</span>
+              <span class="cl-limit">Read-only. Audel can&rsquo;t place trades.</span>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">Apple Health <span class="cl-badge is-live">Live</span></span>
+              <span class="cl-feeds">Steps, workouts, sleep and more, including what apps like Strava, Garmin Connect, Oura and WHOOP write to Health.</span>
+              <span class="cl-limit">Only what each app chooses to share with Apple Health. Read-only: Audel never writes back.</span>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">Open Food Facts <span class="cl-badge is-live">Live</span></span>
+              <span class="cl-feeds">Barcode lookups for calories and macros.</span>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">FatSecret <span class="cl-badge is-live">Live</span></span>
+              <span class="cl-feeds">Food search for logging meals.</span>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">Custom data sources (MCP) <span class="cl-badge is-live">Live</span></span>
+              <span class="cl-feeds">Bring a data source of your own for a goal.</span>
+              <span class="cl-limit">Read-only, and we review each one before it turns on.</span>
+            </li>
+          </ul>
         </div>
-        <ul class="conns">
-          <li class="conn" data-cat="fitness">
-            <span class="logo" style="background:#FC4C02;color:#fff" aria-hidden="true">S</span>
-            <span class="c-name">Strava</span>
-            <span class="c-feeds">Runs, rides and distance</span>
-            <span class="c-cat">Fitness</span>
-          </li>
-          <li class="conn" data-cat="fitness">
-            <span class="logo" style="background:#00B0B9;color:#fff" aria-hidden="true">F</span>
-            <span class="c-name">Fitbit</span>
-            <span class="c-feeds">Steps, active minutes, sleep</span>
-            <span class="c-cat">Fitness</span>
-          </li>
-          <li class="conn" data-cat="fitness">
-            <span class="logo" style="background:#111111;color:#fff" aria-hidden="true">G</span>
-            <span class="c-name">Garmin Connect</span>
-            <span class="c-feeds">Workouts, distance, pace</span>
-            <span class="c-cat">Fitness</span>
-          </li>
-          <li class="conn" data-cat="fitness">
-            <span class="logo" style="background:#1A1A1A;color:#fff" aria-hidden="true">P</span>
-            <span class="c-name">Peloton</span>
-            <span class="c-feeds">Classes and output</span>
-            <span class="c-cat">Fitness</span>
-          </li>
-          <li class="conn" data-cat="fitness">
-            <span class="logo" style="background:#111111;color:#fff" aria-hidden="true">N</span>
-            <span class="c-name">Nike Run Club</span>
-            <span class="c-feeds">Runs and weekly mileage</span>
-            <span class="c-cat">Fitness</span>
-          </li>
-          <li class="conn" data-cat="sleep">
-            <span class="logo" style="background:#2B2F36;color:#fff" aria-hidden="true">O</span>
-            <span class="c-name">Oura</span>
-            <span class="c-feeds">Sleep, readiness, HRV</span>
-            <span class="c-cat">Sleep and recovery</span>
-          </li>
-          <li class="conn" data-cat="sleep">
-            <span class="logo" style="background:#0B0B0B;color:#fff" aria-hidden="true">W</span>
-            <span class="c-name">WHOOP</span>
-            <span class="c-feeds">Recovery, strain, sleep</span>
-            <span class="c-cat">Sleep and recovery</span>
-          </li>
-          <li class="conn" data-cat="food">
-            <span class="logo" style="background:#0072CE;color:#fff" aria-hidden="true">M</span>
-            <span class="c-name">MyFitnessPal</span>
-            <span class="c-feeds">Calories and macros</span>
-            <span class="c-cat">Food</span>
-          </li>
-          <li class="conn" data-cat="food">
-            <span class="logo" style="background:#F26B21;color:#fff" aria-hidden="true">C</span>
-            <span class="c-name">Cronometer</span>
-            <span class="c-feeds">Protein, fibre, micronutrients</span>
-            <span class="c-cat">Food</span>
-          </li>
-          <li class="conn" data-cat="body">
-            <span class="logo" style="background:#0A0A0A;color:#fff" aria-hidden="true">W</span>
-            <span class="c-name">Withings</span>
-            <span class="c-feeds">Weight and body composition</span>
-            <span class="c-cat">Body</span>
-          </li>
-          <li class="conn" data-cat="mind">
-            <span class="logo" style="background:#3B6FD8;color:#fff" aria-hidden="true">C</span>
-            <span class="c-name">Calm</span>
-            <span class="c-feeds">Mindful minutes</span>
-            <span class="c-cat">Mind</span>
-          </li>
-          <li class="conn" data-cat="mind">
-            <span class="logo" style="background:#F47D31;color:#fff" aria-hidden="true">H</span>
-            <span class="c-name">Headspace</span>
-            <span class="c-feeds">Meditation streaks</span>
-            <span class="c-cat">Mind</span>
-          </li>
-        </ul>
-        <p class="more">Any app that writes to Apple Health works, not only these. Anything else can still be logged by telling Audel.</p>
+
+        <form class="cl-form" id="connector-request" novalidate>
+          <h3>Not built yet <small>5</small></h3>
+          <ul class="cl-list">
+            <li class="cl-row">
+              <span class="cl-name">Google Health Connect / Fit <span class="cl-badge is-off">Not built</span></span>
+              <span class="cl-feeds">Health and activity data from Android.</span>
+              <label class="cl-ask"><input type="checkbox" name="connector" value="google-health-connect" aria-label="Request Google Health Connect / Fit">Request</label>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">Strava (direct) <span class="cl-badge is-off">Not built</span></span>
+              <span class="cl-feeds">A direct Strava link, without going through Apple Health.</span>
+              <label class="cl-ask"><input type="checkbox" name="connector" value="strava" aria-label="Request Strava (direct)">Request</label>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">Garmin (direct) <span class="cl-badge is-off">Not built</span></span>
+              <span class="cl-feeds">A direct Garmin Connect link, without going through Apple Health.</span>
+              <label class="cl-ask"><input type="checkbox" name="connector" value="garmin" aria-label="Request Garmin (direct)">Request</label>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">Oura (direct) <span class="cl-badge is-off">Not built</span></span>
+              <span class="cl-feeds">A direct Oura link, including data Oura doesn&rsquo;t share with Health.</span>
+              <label class="cl-ask"><input type="checkbox" name="connector" value="oura" aria-label="Request Oura (direct)">Request</label>
+            </li>
+            <li class="cl-row">
+              <span class="cl-name">WHOOP (direct) <span class="cl-badge is-off">Not built</span></span>
+              <span class="cl-feeds">A direct WHOOP link, including data WHOOP doesn&rsquo;t share with Health.</span>
+              <label class="cl-ask"><input type="checkbox" name="connector" value="whoop" aria-label="Request WHOOP (direct)">Request</label>
+            </li>
+          </ul>
+
+          <div class="cl-other">
+            <label for="cr-other">Something else?</label>
+            <input id="cr-other" type="text" name="other" maxlength="80" autocomplete="off" placeholder="e.g. Withings, Fitbit, Peloton">
+          </div>
+
+          <p class="cl-limits">Not built means not built: there is no date for any of these. A request tells us what to build first. It isn&rsquo;t a promise.</p>
+
+          <div class="cl-email">
+            <label for="cr-email">Your email, so we can tell you if it ships</label>
+            <input id="cr-email" type="email" name="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
+          </div>
+          <input class="cl-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="cl-send">
+            <button type="submit">Send my request</button>
+            <span class="cl-count" id="cr-count">Tick a connector or write one in.</span>
+          </div>
+          <p class="cl-keep">We keep only your email and any connector you request, to email you at launch and decide what to build next. Nothing else is stored, and it is never sold.</p>
+          <p class="cl-status" id="cr-status" role="status" aria-live="polite"></p>
+        </form>
       </div>
+      <p class="more">Any app that writes to Apple Health works through it, not only these. Anything else can still be logged by telling Audel.</p>
     </div>
   </section>
 
@@ -1819,15 +1833,55 @@ footer .wrap { display: grid; gap: 18px; font-size: .84rem; color: var(--meta); 
 
 <script>
 (function () {
-  /* Connector filters: one kind at a time, or all of them. */
-  var box = document.querySelector(".filters");
-  if (!box) return;
-  var tiles = [].slice.call(document.querySelectorAll(".conn"));
-  box.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    var f = b.getAttribute("data-filter");
-    [].forEach.call(box.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    tiles.forEach(function (t) { t.hidden = f !== "all" && t.getAttribute("data-cat") !== f; });
+  /* The connector request box. Posts the email and what was asked for to
+     /api/waitlist (docs/waitlist.md). "website" is a honeypot people never see;
+     "t" is when the page loaded, so an instant submit can be recognised as a bot. */
+  var form = document.getElementById("connector-request");
+  if (!form) return;
+  var loaded = Date.now();
+  var count = document.getElementById("cr-count");
+  var status = document.getElementById("cr-status");
+  var other = form.elements.other;
+  var boxes = [].slice.call(form.querySelectorAll('input[name="connector"]'));
+
+  function picked() { return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); }
+  function tally() {
+    var n = picked().length + (other.value.trim() ? 1 : 0);
+    count.textContent = n ? n + (n === 1 ? " request" : " requests") + " to send." : "Tick a connector or write one in.";
+  }
+  boxes.forEach(function (b) { b.addEventListener("change", tally); });
+  other.addEventListener("input", tally);
+
+  function say(text, bad) { status.textContent = text; status.classList.toggle("is-error", !!bad); }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = form.querySelector("button[type=submit]");
+    var email = form.elements.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Enter a valid email address.", true); form.elements.email.focus(); return; }
+    if (!picked().length && !other.value.trim()) { say("Tick a connector, or write the one you want.", true); return; }
+    btn.disabled = true; say("Sending…", false);
+    fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: email,
+        request: { connectors: picked(), other: other.value.trim() },
+        website: form.elements.website.value,
+        t: loaded
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok && d && d.ok, error: d && d.error }; });
+    }).then(function (res) {
+      if (res.ok) {
+        say("Thanks. We have your request and will email you at " + email + " if it ships.", false);
+        form.reset(); tally();
+      } else {
+        say(res.error || "Something went wrong. Please try again.", true);
+      }
+    }).catch(function () {
+      say("Couldn\u2019t reach the server. Please try again.", true);
+    }).then(function () { btn.disabled = false; });
   });
 })();
 </script>

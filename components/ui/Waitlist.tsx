@@ -1,14 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { clsx } from "@/lib/clsx";
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { normalizeEmail } from "@/lib/waitlist";
 
 /**
- * Front-end only waitlist capture. Validates an email and confirms — no data
- * leaves the browser. Point it at a real endpoint when there is one.
+ * Waitlist capture. Posts the email to `/api/waitlist` (see docs/waitlist.md).
+ * The hidden `website` field is a honeypot and `t` is the render time; both
+ * are checked server-side.
  */
 export function Waitlist({
   variant = "paper",
@@ -22,17 +22,48 @@ export function Waitlist({
 }) {
   const id = useId();
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "error" | "done">("idle");
+  const [state, setState] = useState<"idle" | "error" | "sending" | "done">("idle");
+  const [error, setError] = useState("Enter a valid email address to join.");
+  const honeypot = useRef<HTMLInputElement>(null);
+  const renderedAt = useRef(0);
+  useEffect(() => {
+    renderedAt.current = Date.now();
+  }, []);
 
   const onPine = variant === "on-pine";
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!EMAIL.test(email.trim())) {
+    if (state === "sending") return;
+    if (!normalizeEmail(email)) {
+      setError("Enter a valid email address to join.");
       setState("error");
       return;
     }
-    setState("done");
+    setState("sending");
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          website: honeypot.current?.value ?? "",
+          t: renderedAt.current || undefined,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+      if (res.ok && data?.ok) {
+        setState("done");
+        return;
+      }
+      setError(data?.error ?? "Something went wrong. Please try again.");
+    } catch {
+      setError("Network error. Please try again.");
+    }
+    setState("error");
   }
 
   if (state === "done") {
@@ -61,8 +92,18 @@ export function Waitlist({
   }
 
   return (
-    <form onSubmit={submit} noValidate className={clsx("w-full", className)}>
+    <form onSubmit={submit} noValidate className={clsx("relative w-full", className)}>
       <div className="flex flex-col gap-2 sm:flex-row">
+        {/* Honeypot: hidden from people and assistive tech; bots fill it in. */}
+        <input
+          ref={honeypot}
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden
+          className="absolute -left-[9999px] h-0 w-0 opacity-0"
+        />
         <label htmlFor={id} className="sr-only">
           Email address
         </label>
@@ -88,6 +129,7 @@ export function Waitlist({
         />
         <button
           type="submit"
+          disabled={state === "sending"}
           className={clsx(
             "shrink-0 rounded-[14px] px-6 py-3 text-[16px] font-semibold transition-opacity duration-150 active:opacity-60",
             onPine
@@ -95,7 +137,7 @@ export function Waitlist({
               : "bg-pine text-on-pine",
           )}
         >
-          Join waitlist
+          {state === "sending" ? "Joining…" : "Join waitlist"}
         </button>
       </div>
       <p
@@ -110,9 +152,7 @@ export function Waitlist({
               : "text-meta",
         )}
       >
-        {state === "error"
-          ? "Enter a valid email address to join."
-          : note}
+        {state === "error" ? error : note}
       </p>
     </form>
   );
