@@ -28,3 +28,11 @@ test("the form carries the honeypot, the render time and the what-we-keep note",
   assert.match(html, /fetch\("\/api\/waitlist"/);
   assert.match(html, /t: loaded/);
 });
+
+// Caleb, 2026-12-19: release without the request box, so no emails are
+// collected while the privacy policy does not mention them.
+test("the request box is switched off on the served page", () => {
+  const tags = [...section.matchAll(/<(?:label|div|p) class="cl-(?:ask|other|email|send|keep)"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(tags.length, 9);
+  for (const tag of tags) assert.match(tag, /\shidden>$/);
+});

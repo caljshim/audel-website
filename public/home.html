@@ -648,7 +648,9 @@ h2 em { font-style: normal; color: var(--pine); }
 /* ---------------------------------------------------------- connectors */
 /* Two plain lists, both labelled: what works in the app today, and what does
    not exist yet, with a way to ask for it. "Not built" has no date and the page
-   says so. The request box posts to /api/waitlist (docs/waitlist.md). */
+   says so. The request box posts to /api/waitlist (docs/waitlist.md).
+   The box is switched off with `hidden` attributes until the privacy policy
+   covers the emails it collects (t4429). */
 .connectors { border-top: 1px solid var(--rule-section); padding-block: clamp(56px, 8vw, 96px); }
 .connectors h2 {
   margin-top: 12px; font-family: var(--round); font-weight: 800;
@@ -1128,7 +1130,7 @@ footer .wrap { display: grid; gap: 18px; font-size: .84rem; color: var(--meta); 
     <div class="wrap">
       <p class="wt">Connectors</p>
       <h2>What links today, and what doesn&rsquo;t yet</h2>
-      <p class="lede">Every connector is labelled. Live ones work in the app now. Not built ones don&rsquo;t exist yet: tick the ones you&rsquo;d use and we&rsquo;ll know what to build first.</p>
+      <p class="lede">Every connector is labelled. Live ones work in the app now. Not built ones don&rsquo;t exist yet<span hidden>: tick the ones you&rsquo;d use and we&rsquo;ll know what to build first</span>.</p>
 
       <div class="cl">
         <div>
@@ -1171,47 +1173,47 @@ footer .wrap { display: grid; gap: 18px; font-size: .84rem; color: var(--meta); 
             <li class="cl-row">
               <span class="cl-name">Google Health Connect / Fit <span class="cl-badge is-off">Not built</span></span>
               <span class="cl-feeds">Health and activity data from Android.</span>
-              <label class="cl-ask"><input type="checkbox" name="connector" value="google-health-connect" aria-label="Request Google Health Connect / Fit">Request</label>
+              <label class="cl-ask" hidden><input type="checkbox" name="connector" value="google-health-connect" aria-label="Request Google Health Connect / Fit">Request</label>
             </li>
             <li class="cl-row">
               <span class="cl-name">Strava (direct) <span class="cl-badge is-off">Not built</span></span>
               <span class="cl-feeds">A direct Strava link, without going through Apple Health.</span>
-              <label class="cl-ask"><input type="checkbox" name="connector" value="strava" aria-label="Request Strava (direct)">Request</label>
+              <label class="cl-ask" hidden><input type="checkbox" name="connector" value="strava" aria-label="Request Strava (direct)">Request</label>
             </li>
             <li class="cl-row">
               <span class="cl-name">Garmin (direct) <span class="cl-badge is-off">Not built</span></span>
               <span class="cl-feeds">A direct Garmin Connect link, without going through Apple Health.</span>
-              <label class="cl-ask"><input type="checkbox" name="connector" value="garmin" aria-label="Request Garmin (direct)">Request</label>
+              <label class="cl-ask" hidden><input type="checkbox" name="connector" value="garmin" aria-label="Request Garmin (direct)">Request</label>
             </li>
             <li class="cl-row">
               <span class="cl-name">Oura (direct) <span class="cl-badge is-off">Not built</span></span>
               <span class="cl-feeds">A direct Oura link, including data Oura doesn&rsquo;t share with Health.</span>
-              <label class="cl-ask"><input type="checkbox" name="connector" value="oura" aria-label="Request Oura (direct)">Request</label>
+              <label class="cl-ask" hidden><input type="checkbox" name="connector" value="oura" aria-label="Request Oura (direct)">Request</label>
             </li>
             <li class="cl-row">
               <span class="cl-name">WHOOP (direct) <span class="cl-badge is-off">Not built</span></span>
               <span class="cl-feeds">A direct WHOOP link, including data WHOOP doesn&rsquo;t share with Health.</span>
-              <label class="cl-ask"><input type="checkbox" name="connector" value="whoop" aria-label="Request WHOOP (direct)">Request</label>
+              <label class="cl-ask" hidden><input type="checkbox" name="connector" value="whoop" aria-label="Request WHOOP (direct)">Request</label>
             </li>
           </ul>
 
-          <div class="cl-other">
+          <div class="cl-other" hidden>
             <label for="cr-other">Something else?</label>
             <input id="cr-other" type="text" name="other" maxlength="80" autocomplete="off" placeholder="e.g. Withings, Fitbit, Peloton">
           </div>
 
-          <p class="cl-limits">Not built means not built: there is no date for any of these. A request tells us what to build first. It isn&rsquo;t a promise.</p>
+          <p class="cl-limits">Not built means not built: there is no date for any of these.<span hidden> A request tells us what to build first. It isn&rsquo;t a promise.</span></p>
 
-          <div class="cl-email">
+          <div class="cl-email" hidden>
             <label for="cr-email">Your email, so we can tell you if it ships</label>
             <input id="cr-email" type="email" name="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
           </div>
           <input class="cl-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div class="cl-send">
+          <div class="cl-send" hidden>
             <button type="submit">Send my request</button>
             <span class="cl-count" id="cr-count">Tick a connector or write one in.</span>
           </div>
-          <p class="cl-keep">We keep only your email and any connector you request, to email you at launch and decide what to build next. Nothing else is stored, and it is never sold.</p>
+          <p class="cl-keep" hidden>We keep only your email and any connector you request, to email you at launch and decide what to build next. Nothing else is stored, and it is never sold.</p>
           <p class="cl-status" id="cr-status" role="status" aria-live="polite"></p>
         </form>
       </div>

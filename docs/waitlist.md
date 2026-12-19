@@ -5,6 +5,15 @@ project using **Vercel Blob** (Vercel's own storage; it has a free usage
 allowance that a waitlist stays far below; no new accounts or services). Code: `app/api/waitlist/route.ts`,
 `lib/waitlist.ts` (rules, tested), `lib/waitlist-store.ts` (storage).
 
+## Switched off (2026-12-19)
+
+The request box on the home page is hidden (`hidden` attributes in
+`public/home.html`) and no Blob store is connected to Production, so production
+collects no emails (`POST /api/waitlist` answers `503`). Before turning it on:
+add the request box to `public/privacy.html` (Caleb approves the wording),
+connect the store to Production, then remove the `hidden` attributes and the
+matching test in `lib/home-connectors.test.ts`.
+
 ## What we keep
 
 Only the email plus the connector(s) the visitor asked for. No IP, name or user
