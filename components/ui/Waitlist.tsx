@@ -6,6 +6,79 @@ import { clsx } from "@/lib/clsx";
 import { normalizeEmail } from "@/lib/waitlist";
 
 /**
+ * Off unless the site is built with NEXT_PUBLIC_WAITLIST_RETRY=1. When on, a
+ * signup that fails or gets no answer keeps the email and offers "Try again".
+ */
+const RETRY = process.env.NEXT_PUBLIC_WAITLIST_RETRY === "1";
+/** Stop waiting for the server after this long. */
+const REPLY_LIMIT_MS = 10_000;
+/**
+ * The server answers OK without saving when a form is sent within 1.5 seconds
+ * of loading (its bot trap), which autofill can do. Hold the send until this
+ * long after loading so an OK means the signup was saved.
+ */
+const SEND_NOT_BEFORE_MS = 3_000;
+
+type Problem = { title: string; detail?: string };
+
+const NOT_SAVED: Problem = {
+  title: "You’re not on the list yet.",
+  detail: "We couldn’t save your signup. Your email is still here.",
+};
+const UNCONFIRMED: Problem = {
+  title: "We couldn’t confirm your signup.",
+  detail: "No answer from the server. Trying again won’t add you twice.",
+};
+const TOO_MANY: Problem = {
+  title: "Too many attempts.",
+  detail: "Wait about 10 minutes, then try again.",
+};
+const CLOSED: Problem = { title: "The waitlist is not accepting signups right now." };
+
+/**
+ * Sends one signup. Resolves to null once the server confirms it, otherwise to
+ * the problem to show. It settles once, so an answer that arrives after the
+ * time limit is ignored. Sending again is safe: the server keeps one entry per
+ * email.
+ */
+async function sendSignup(
+  signup: { email: string; website: string; t?: number },
+  holdMs: number,
+): Promise<Problem | null> {
+  if (holdMs > 0) await new Promise((resolve) => setTimeout(resolve, holdMs));
+
+  const abort = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeUp = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(null);
+      abort.abort();
+    }, REPLY_LIMIT_MS);
+  });
+  const reply = fetch("/api/waitlist", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(signup),
+    signal: abort.signal,
+  })
+    .then(async (res) => ({
+      status: res.status,
+      ok: ((await res.json()) as { ok?: boolean } | null)?.ok,
+    }))
+    .catch(() => null);
+  const answer = await Promise.race([reply, timeUp]);
+  clearTimeout(timer);
+
+  if (answer?.status === 200 && answer.ok === true) return null;
+  // Only the signup route's own "no" means it was not saved. A dropped
+  // connection or a host error page leaves that unknown.
+  if (answer?.ok !== false) return UNCONFIRMED;
+  if (answer.status === 429) return TOO_MANY;
+  if (answer.status === 503) return CLOSED;
+  return NOT_SAVED;
+}
+
+/**
  * Waitlist capture. Posts the email to `/api/waitlist` (see docs/waitlist.md).
  * The hidden `website` field is a honeypot and `t` is the render time; both
  * are checked server-side.
@@ -23,6 +96,10 @@ export function Waitlist({
   const id = useId();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "error" | "sending" | "done">("idle");
+  /** Set after a send that did not end in a confirmed signup (RETRY only). */
+  const [problem, setProblem] = useState<Problem | null>(null);
+  /** Blocks a second tap that lands before the "sending" state renders. */
+  const inFlight = useRef(false);
   const [error, setError] = useState("Enter a valid email address to join.");
   const honeypot = useRef<HTMLInputElement>(null);
   const renderedAt = useRef(0);
@@ -31,13 +108,32 @@ export function Waitlist({
   }, []);
 
   const onPine = variant === "on-pine";
+  const locked = RETRY && state === "sending";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (state === "sending") return;
+    if (state === "sending" || inFlight.current) return;
     if (!normalizeEmail(email)) {
       setError("Enter a valid email address to join.");
       setState("error");
+      return;
+    }
+    if (RETRY) {
+      inFlight.current = true;
+      setProblem(null);
+      setState("sending");
+      const sinceLoad = Date.now() - renderedAt.current;
+      const failed = await sendSignup(
+        {
+          email,
+          website: honeypot.current?.value ?? "",
+          t: renderedAt.current || undefined,
+        },
+        Math.min(SEND_NOT_BEFORE_MS - sinceLoad, SEND_NOT_BEFORE_MS),
+      );
+      inFlight.current = false;
+      setProblem(failed);
+      setState(failed ? "idle" : "done");
       return;
     }
     setState("sending");
@@ -117,7 +213,9 @@ export function Waitlist({
           onChange={(e) => {
             setEmail(e.target.value);
             if (state === "error") setState("idle");
+            setProblem(null);
           }}
+          readOnly={locked}
           aria-invalid={state === "error"}
           className={clsx(
             "min-w-0 flex-1 rounded-[14px] px-4 py-3 text-[16px] outline-none transition-colors",
@@ -125,35 +223,55 @@ export function Waitlist({
               ? "bg-on-pine/[0.13] text-on-pine placeholder:text-on-pine/65 focus:bg-on-pine/[0.18]"
               : "bg-label/[0.05] text-label placeholder:text-meta focus:bg-label/[0.08]",
             state === "error" && !onPine && "ring-1 ring-copper",
+            locked && (onPine ? "text-on-pine/70" : "text-meta"),
           )}
         />
         <button
           type="submit"
-          disabled={state === "sending"}
+          // With RETRY on, stay focusable while sending so keyboard users are
+          // still on the button when it turns into "Try again".
+          disabled={!RETRY && state === "sending"}
+          aria-disabled={locked || undefined}
           className={clsx(
             "shrink-0 rounded-[14px] px-6 py-3 text-[16px] font-semibold transition-opacity duration-150 active:opacity-60",
             onPine
               ? "bg-on-pine text-pine"
               : "bg-pine text-on-pine",
+            locked && "opacity-60",
           )}
         >
-          {state === "sending" ? "Joining…" : "Join waitlist"}
+          {state === "sending" ? "Joining…" : problem ? "Try again" : "Join waitlist"}
         </button>
       </div>
-      <p
-        className={clsx(
-          "mt-2.5 text-[13px]",
-          state === "error"
-            ? onPine
-              ? "text-on-pine"
-              : "text-copper"
-            : onPine
-              ? "text-on-pine/70"
-              : "text-meta",
-        )}
-      >
-        {state === "error" ? error : note}
-      </p>
+      {problem ? (
+        <div
+          role="alert"
+          className={clsx(
+            "mt-3 rounded-[14px] border-l-[3px] px-3.5 py-3 text-[14px] leading-[1.45]",
+            onPine
+              ? "border-on-pine bg-on-pine/[0.13] text-on-pine"
+              : "border-copper bg-copper/[0.09] text-label",
+          )}
+        >
+          <strong className={clsx("block", !onPine && "text-copper")}>{problem.title}</strong>
+          {problem.detail}
+        </div>
+      ) : (
+        <p
+          className={clsx(
+            "mt-2.5 text-[13px]",
+            state === "error"
+              ? onPine
+                ? "text-on-pine"
+                : "text-copper"
+              : onPine
+                ? "text-on-pine/70"
+                : "text-meta",
+          )}
+        >
+          {state === "error" ? error : locked ? "One moment. Keep this page open." : note}
+        </p>
+      )}
     </form>
   );
 }
