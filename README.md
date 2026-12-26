@@ -59,7 +59,7 @@ on the one filled surface. A `LedgerSection` title is sentence case.
 app/
   layout.tsx      fonts + metadata
   globals.css     tokens ported from Theme.swift, base layer, the one animation
-  page.tsx        composes the sections
+  _retired/page.tsx  archived homepage, excluded from routing
 components/
   Nav, Hero, FinancesFeature, GoalsFeature, CopilotFeature,
   ScheduleFeature, FeatureGrid, WaitlistCTA, Footer     — sections of the sheet

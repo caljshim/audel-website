@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{ source: "/index", destination: "/", permanent: true }];
+  },
   // Apple reads this file to let www.audel.ai links open the Audel app (Plaid's
   // bank sign-in and Stripe's checkout both return through them). It has no
   // extension, so say what it is.
@@ -13,8 +16,7 @@ const nextConfig: NextConfig = {
     ];
   },
   // The homepage and the privacy policy are finished static documents in
-  // public/. Rewriting before files means they win over app/page.tsx, which is
-  // kept in the repo but no longer served.
+  // public/. The original homepage lives in app/_retired/, outside the route tree.
   //
   // The app's pages (from goals-app/site, 2026-10-16): where Plaid returns
   // after a bank sign-in, where Stripe returns after checkout or the billing
